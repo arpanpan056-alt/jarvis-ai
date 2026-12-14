@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S.</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#07111f;
+  color:#e8f7ff;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:25px 15px;
+}
+h1{color:#55d9ff;letter-spacing:5px}
+.status{color:#7babc5;margin:15px}
+.core{
+  width:170px;height:170px;
+  border:3px solid #38cfff;
+  border-radius:50%;
+  margin:35px auto;
+  display:grid;place-items:center;
+  box-shadow:0 0 35px #008cbb;
+  font-size:55px;
+}
+button{
+  background:#087da5;color:white;
+  border:0;border-radius:12px;
+  padding:14px 20px;margin:6px;
+  font-size:16px;
+}
+input{
+  width:75%;padding:14px;
+  border-radius:10px;border:1px solid #38cfff;
+  background:#10243a;color:white;
+}
+#chat{
+  max-width:500px;margin:25px auto;
+  text-align:left;line-height:1.6;
+}
+.message{padding:12px;margin:8px 0;
+  background:#12283c;border-radius:10px}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S.</h1>
+<div class="status" id="status">SYSTEM ONLINE</div>
+<div class="core">◉</div>
+<p>Your personal AI assistant</p>
+
+<div>
+<button onclick="listen()">🎙 Speak</button>
+<button onclick="speak('Hello Sir. I am ready.')">🔊 Test Voice</button>
+</div>
+
+<div style="margin-top:25px">
+<input id="input" placeholder="Talk to JARVIS...">
+<button onclick="send()">Send</button>
+</div>
+
+<div id="chat">
+<div class="message">
+JARVIS: Hello Sir. How may I assist you?
+</div>
+</div>
+
+<script>
+function speak(text){
+  speechSynthesis.cancel();
+  let msg=new SpeechSynthesisUtterance(text);
+  msg.rate=1;
+  msg.pitch=1;
+  speechSynthesis.speak(msg);
+}
+
+function send(){
+  let input=document.getElementById("input");
+  let text=input.value.trim();
+  if(!text)return;
+  add("YOU: "+text);
+  let reply="I received your message, Sir. My AI brain is not connected yet.";
+  add("JARVIS: "+reply);
+  input.value="";
+  speak(reply);
+}
+
+function add(text){
+  let div=document.createElement("div");
+  div.className="message";
+  div.textContent=text;
+  document.getElementById("chat").appendChild(div);
+}
+
+function listen(){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    document.getElementById("status").textContent="Voice input unavailable in this browser.";
+    return;
+  }
+  let recognition=new SR();
+  recognition.lang="en-IN";
+  recognition.onstart=()=>document.getElementById("status").textContent="LISTENING...";
+  recognition.onresult=e=>{
+    document.getElementById("input").value=e.results[0][0].transcript;
+    send();
+  };
+  recognition.onerror=()=>document.getElementById("status").textContent="VOICE ERROR";
+  recognition.onend=()=>document.getElementById("status").textContent="SYSTEM ONLINE";
+  recognition.start();
+}
+</script>
+</body>
+</html>
